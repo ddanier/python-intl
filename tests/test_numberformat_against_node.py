@@ -25,6 +25,8 @@ LOCALES = [
     "en",
     "en-US",
     "en-GB",
+    "en-DE",
+    "en-SE",
     "de",
     "de-DE",
     "de-AT",

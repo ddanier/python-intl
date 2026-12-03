@@ -25,6 +25,8 @@ STRINGS_PAIRS = [
 LOCALES = [
     "en",
     "en-GB",
+    "en-DE",
+    "en-SE",
     "de",
     "de-AT",
     "sv-SE",
