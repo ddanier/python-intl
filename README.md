@@ -121,6 +121,12 @@ formatter.format_range(datetime, datetime_till)
 | `DateTimeFormat.formatRangeToParts` | ✅     | `DateTimeFormat.format_range_to_parts` |
 | `DateTimeFormat.resolvedOptions`    | ❌     |                                        |
 
+#### Additional methods
+
+* `DateTimeFormat.parse`: Using `parse` allows you to create a `datetime` object from a string
+  using the same formatting rules defined by the passed options. This allows you to "reverse" the
+  formatting. The method will return a timezone aware datetime, using the system's timezone.
+
 ### `Intl.Collator`
 
 #### Example usage

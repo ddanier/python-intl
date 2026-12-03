@@ -77,6 +77,22 @@ def test_full_numeric_date(locale: str, expected: str):
 
 
 @pytest.mark.parametrize(
+    ("locale", "formatted_datetime"),
+    [
+        ("en-US", "08/15/2026"),
+        ("en-GB", "15/08/2026"),
+        ("de-DE", "15.08.2026"),
+        ("sv-SE", "2026-08-15"),
+    ],
+)
+@pytest.mark.unit
+def test_parse_full_numeric_date(locale: str, formatted_datetime: str):
+    datetime_ = dt.datetime(2026, 8, 15).astimezone()
+    formatter = DateTimeFormat(locale, {"year": "numeric", "month": "2-digit", "day": "2-digit"})
+    assert formatter.parse(formatted_datetime) == datetime_
+
+
+@pytest.mark.parametrize(
     ("locale", "expected"),
     [
         ("en-US", [("month", "08"), ("literal", "/"), ("day", "15"), ("literal", "/"), ("year", "2026")]),
@@ -106,6 +122,22 @@ def test_written_date(locale: str, expected: str):
     datetime_ = dt.datetime(2026, 8, 15, tzinfo=dt.UTC)
     formatter = DateTimeFormat(locale, {"year": "numeric", "month": "long", "day": "numeric"})
     assert formatter.format(datetime_) == expected
+
+
+@pytest.mark.parametrize(
+    ("locale", "formatted_datetime"),
+    [
+        ("en-US", "August 15, 2026"),
+        ("en-GB", "15 August 2026"),
+        ("de-DE", "15. August 2026"),
+        ("sv-SE", "15 augusti 2026"),
+    ],
+)
+@pytest.mark.unit
+def test_parse_written_date(locale: str, formatted_datetime: str):
+    datetime_ = dt.datetime(2026, 8, 15).astimezone()
+    formatter = DateTimeFormat(locale, {"year": "numeric", "month": "long", "day": "numeric"})
+    assert formatter.parse(formatted_datetime) == datetime_
 
 
 @pytest.mark.parametrize(

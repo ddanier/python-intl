@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import dataclasses
+import datetime as dt
 from functools import cached_property
 from typing import TYPE_CHECKING, Literal, override
 
@@ -10,7 +11,6 @@ from ._utils import _FormattedPartSpan
 from .locale import Locale
 
 if TYPE_CHECKING:
-    import datetime as dt
     from collections.abc import Iterable
     from typing import NotRequired, TypedDict
 
@@ -425,6 +425,13 @@ class DateTimeFormat:
 
     def format(self, datetime_: dt.datetime, /) -> str:
         return self._icu_date_format.format(datetime_)
+
+    def parse(self, datetime_str: str, /) -> dt.datetime:
+        # parse returns a float with the number of seconds since 1970-jan-01 UTC
+        # see https://gitlab.pyicu.org/main/pyicu/-/blob/main/README.md?ref_type=heads#dates
+        # So let's convert this to a datetime object in Python (adding the current timezone
+        # back in so the datetime is tz aware).
+        return dt.datetime.fromtimestamp(self._icu_date_format.parse(datetime_str)).astimezone()
 
     def format_to_parts(self, datetime_: dt.datetime, /) -> Iterable[DateTimeFormattedPart]:
         # Sadly there is no formatToValue() function available inside the SimpleDateFormat class
