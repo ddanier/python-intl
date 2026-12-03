@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from python_intl import DateTimeFormat
-from python_intl.datetimeformat import DateTimeFormatOptions
+from python_intl.datetimeformat import DateTimeFormatOptions, DateTimeParseError
 
 from .utils import normalize_datetime_range_whitespace, normalize_parts_whitespace
 
@@ -90,6 +90,13 @@ def test_parse_full_numeric_date(locale: str, formatted_datetime: str):
     datetime_ = dt.datetime(2026, 8, 15).astimezone()
     formatter = DateTimeFormat(locale, {"year": "numeric", "month": "2-digit", "day": "2-digit"})
     assert formatter.parse(formatted_datetime) == datetime_
+
+
+@pytest.mark.unit
+def test_parse_error():
+    formatter = DateTimeFormat("en", {"year": "numeric", "month": "2-digit", "day": "2-digit"})
+    with pytest.raises(DateTimeParseError):
+        formatter.parse("This is not a datetime string")
 
 
 @pytest.mark.parametrize(

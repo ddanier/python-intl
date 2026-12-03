@@ -7,6 +7,7 @@ from .datetimeformat import (
     DateTimeFormatOptions as DateTimeFormatOptions,
     DateTimeFormattedPart as DateTimeFormattedPart,
     DateTimeIntervalFormattedPart as DateTimeIntervalFormattedPart,
+    DateTimeParseError as DateTimeParseError,
     FormatPatternNotFoundError as FormatPatternNotFoundError,
 )
 from .locale import (

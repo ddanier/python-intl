@@ -387,6 +387,10 @@ def _options_to_format_pattern(
     raise FormatPatternNotFoundError(error)
 
 
+class DateTimeParseError(Exception):
+    pass
+
+
 class DateTimeFormat:
     locale: Locale
     options: DateTimeFormatOptions
@@ -431,7 +435,10 @@ class DateTimeFormat:
         # see https://gitlab.pyicu.org/main/pyicu/-/blob/main/README.md?ref_type=heads#dates
         # So let's convert this to a datetime object in Python (adding the current timezone
         # back in so the datetime is tz aware).
-        return dt.datetime.fromtimestamp(self._icu_date_format.parse(datetime_str)).astimezone()
+        try:
+            return dt.datetime.fromtimestamp(self._icu_date_format.parse(datetime_str)).astimezone()
+        except icu.ICUError as e:
+            raise DateTimeParseError from e
 
     def format_to_parts(self, datetime_: dt.datetime, /) -> Iterable[DateTimeFormattedPart]:
         # Sadly there is no formatToValue() function available inside the SimpleDateFormat class
