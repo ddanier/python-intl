@@ -431,6 +431,10 @@ class DateTimeFormat:
         return self._icu_date_format.format(datetime_)
 
     def parse(self, datetime_str: str, /) -> dt.datetime:
+        # Ensure parsing is somewhat strict, otherwise it's pretty useless and produces
+        # very strange results.
+        # (see https://unicode-org.github.io/icu-docs/apidoc/released/icu4c/classicu_1_1DateFormat.html#ad40f9728b98ea7e29f30030533261118)
+        self._icu_date_format.setLenient(False)
         # parse returns a float with the number of seconds since 1970-jan-01 UTC
         # see https://gitlab.pyicu.org/main/pyicu/-/blob/main/README.md?ref_type=heads#dates
         # So let's convert this to a datetime object in Python (adding the current timezone
