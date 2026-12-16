@@ -20,6 +20,7 @@ def test_repr() -> None:
         "locale=Locale(tag='de'), "
         "options=DateTimeFormatOptions("
         "locale_matcher='best fit', "
+        "time_zone=None, "
         "hour12=None, "
         "hour_cycle=None, "
         "era=None, "

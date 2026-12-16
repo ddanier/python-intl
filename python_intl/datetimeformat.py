@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     # DateTimeFormatOptions instance, so default values apply then)
     class DateTimeFormatOptionsDictT(TypedDict):
         locale_matcher: NotRequired[LocaleMatcherT]
+        time_zone: NotRequired[str]
         hour12: NotRequired[Hour12T]
         hour_cycle: NotRequired[HourCycleT]
 
@@ -143,6 +144,7 @@ _SOURCE_TO_JSON_MAP: dict[str, str] = {
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class DateTimeFormatOptions:
     locale_matcher: LocaleMatcherT = "best fit"
+    time_zone: str | None = None
     hour12: Hour12T | None = None
     hour_cycle: HourCycleT | None = None
 
@@ -163,6 +165,7 @@ class DateTimeFormatOptions:
             k: v
             for k, v in (
                 ("localeMatcher", self.locale_matcher),
+                ("timeZone", self.time_zone),
                 ("hour12", self.hour12),
                 ("hourCycle", self.hour_cycle),
 
@@ -424,8 +427,18 @@ class DateTimeFormat:
         return self._matched_pattern.pattern
 
     @cached_property
+    def _icu_time_zone(self) -> icu.TimeZone | None:
+        if not self.options.time_zone:
+            return None
+
+        return icu.TimeZone.createTimeZone(self.options.time_zone)
+
+    @cached_property
     def _icu_date_format(self) -> icu.SimpleDateFormat:
-        return icu.SimpleDateFormat(self._icu_pattern, self.locale._icu_locale)
+        icu_date_format = icu.SimpleDateFormat(self._icu_pattern, self.locale._icu_locale)
+        if self._icu_time_zone:
+            icu_date_format.setTimeZone(self._icu_time_zone)
+        return icu_date_format
 
     def format(self, datetime_: dt.datetime, /) -> str:
         return self._icu_date_format.format(datetime_)
