@@ -114,6 +114,14 @@ def test_parse_error():
         formatter.parse("This is not a datetime string")
 
 
+@pytest.mark.unit
+def test_parse_error_on_iso_date():
+    formatter = DateTimeFormat("en", {"year": "numeric", "month": "2-digit", "day": "2-digit"})
+    with pytest.raises(DateTimeParseError):
+        # Without calling setLenient(False) this would be parsed as some very obscore date
+        formatter.parse("1970-01-01")
+
+
 @pytest.mark.parametrize(
     ("locale", "expected"),
     [
