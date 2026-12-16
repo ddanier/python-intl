@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 import datetime as dt
+import zoneinfo
 from functools import cached_property
 from typing import TYPE_CHECKING, Literal, override
 
@@ -427,6 +428,13 @@ class DateTimeFormat:
         return self._matched_pattern.pattern
 
     @cached_property
+    def _tzinfo(self) -> zoneinfo.ZoneInfo | None:
+        if not self.options.time_zone:
+            return None
+
+        return zoneinfo.ZoneInfo(self.options.time_zone)
+
+    @cached_property
     def _icu_time_zone(self) -> icu.TimeZone | None:
         if not self.options.time_zone:
             return None
@@ -453,7 +461,7 @@ class DateTimeFormat:
         # So let's convert this to a datetime object in Python (adding the current timezone
         # back in so the datetime is tz aware).
         try:
-            return dt.datetime.fromtimestamp(self._icu_date_format.parse(datetime_str)).astimezone()
+            return dt.datetime.fromtimestamp(self._icu_date_format.parse(datetime_str)).astimezone(self._tzinfo)
         except icu.ICUError as e:
             raise DateTimeParseError from e
 

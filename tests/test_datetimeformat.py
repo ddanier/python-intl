@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import zoneinfo
 from typing import TYPE_CHECKING
 
 import pytest
@@ -86,10 +87,23 @@ def test_full_numeric_date(locale: str, expected: str):
         ("sv-SE", "2026-08-15"),
     ],
 )
+@pytest.mark.parametrize(
+    "timezone",
+    [
+        "Europe/Stockholm",
+        "Europe/Berlin",
+        "Europe/Lisbon",
+        "America/New_York",
+        "Asia/Tokyo",
+    ],
+)
 @pytest.mark.unit
-def test_parse_full_numeric_date(locale: str, formatted_datetime: str):
-    datetime_ = dt.datetime(2026, 8, 15).astimezone()
-    formatter = DateTimeFormat(locale, {"year": "numeric", "month": "2-digit", "day": "2-digit"})
+def test_parse_full_numeric_date(locale: str, formatted_datetime: str, timezone: str):
+    datetime_ = dt.datetime(2026, 8, 15, tzinfo=zoneinfo.ZoneInfo(timezone))
+    formatter = DateTimeFormat(
+        locale,
+        {"year": "numeric", "month": "2-digit", "day": "2-digit", "time_zone": timezone},
+    )
     assert formatter.parse(formatted_datetime) == datetime_
 
 
