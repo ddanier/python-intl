@@ -330,7 +330,7 @@ class _MatchedFormatPattern:
         return self.pattern
 
 
-class FormatPatternNotFoundError(Exception):
+class FormatPatternNotFoundError(ValueError):
     pass
 
 
@@ -391,7 +391,7 @@ def _options_to_format_pattern(
     raise FormatPatternNotFoundError(error)
 
 
-class DateTimeParseError(Exception):
+class DateTimeParseError(ValueError):
     pass
 
 
